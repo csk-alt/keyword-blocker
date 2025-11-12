@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>屏蔽关键词设置</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 20px;
+      }
+      input {
+        padding: 5px;
+        margin-right: 10px;
+      }
+      button {
+        padding: 5px 10px;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        margin: 5px 0;
+      }
+      .del {
+        color: red;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Keyword Management</h2>
+    <div>
+    <label>管理密码：</label>
+    <h3>修改密码</h3>
+    <div>
+    <input type="password" id="oldPassword" placeholder="old password" />
+    <input type="password" id="newPassword" placeholder="new password" />
+    <button id="changePassBtn">Change password</button>
+    </div>
+    <input type="password" id="password" placeholder="please enter the password" />
+    </div>
+    <input id="kwInput" type="text" placeholder="keyword">
+    <button id="addBtn">Add</button>
+    <ul id="list"></ul>
+
+    <script src="options.js"></script>
+  </body>
+</html>

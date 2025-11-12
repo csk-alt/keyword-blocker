@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>页面已屏蔽</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        text-align: center;
+        margin-top: 10%;
+      }
+      h1 {
+        color: red;
+      }
+      .keyword {
+        font-weight: bold;
+        color: #b00;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>⚠ 页面已被屏蔽</h1>
+    <p id="reason">正在加载原因...</p>
+    <button id="goBack">返回上一页</button>
+
+    <!-- <script>
+      const params = new URLSearchParams(window.location.search);
+      const kw = params.get("kw");
+      const el = document.getElementById("reason");
+      console.log("屏蔽关键词：", kw);
+      if (kw) {
+        el.innerHTML = `检测到屏蔽关键词：<span class="keyword">${kw}</span>`;
+      } else {
+        el.textContent = "检测到被屏蔽的内容。";
+      }
+
+      document.getElementById('goBack').addEventListener('click', () => history.back());
+    </script> -->
+    <script src="blocked.js"></script>
+  </body>
+</html>
