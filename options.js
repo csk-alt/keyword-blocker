@@ -13,28 +13,13 @@ async function sha256(message) {
   return hashHex;
 }
 
-// 🚀 初始化：加载或设置密码
-chrome.storage.local.get({ adminPassHash: null }, async (data) => {
-  if (!data.adminPassHash) {
-    // 如果没有存过密码（首次使用）
-    const newPass = prompt("首次使用，请设置管理密码：");
-    if (newPass) {
-      const hash = await sha256(newPass.trim()); // 计算哈希
-      chrome.storage.local.set({ adminPassHash: hash });
-      ADMIN_PASSWORD_HASH = hash;
-      alert("密码已设置（已加密存储）！");
-    }
-  } else {
-    // console.log("加载密码哈希：", data.adminPassHash);
-    ADMIN_PASSWORD_HASH = data.adminPassHash;
-  }
-});
+//========================= keyword block ======================
 
 const input = document.getElementById("kwInput");
-const addBtn = document.getElementById("addBtn");
+const addBtn = document.getElementById("addKwBtn");
 const list = document.getElementById("list");
 
-function render(keywords) {
+function renderKeywords(keywords) {
   list.innerHTML = "";
   for (const kw of keywords) {
     const li = document.createElement("li");
@@ -50,24 +35,14 @@ function render(keywords) {
   }
 }
 
-function loadKeywords() {
-  chrome.storage.local.get({ keywords: [] }, (data) => {
-    render(data.keywords);
-  });
-}
-
-function saveKeywords(keywords) {
-  chrome.storage.local.set({ keywords });
-}
-
 function addKeyword(kw) {
   if (!kw.trim()) return;
   chrome.storage.local.get({ keywords: [] }, (data) => {
     const list = data.keywords;
     if (!list.includes(kw)) {
       list.push(kw);
-      saveKeywords(list);
-      render(list);
+      chrome.storage.local.set({ keywords: list });
+      renderKeywords(list);
       input.value = "";
     }
   });
@@ -90,8 +65,8 @@ async function removeKeyword(kw) {
   // 密码验证通过，执行删除
   chrome.storage.local.get({ keywords: [] }, (data) => {
     const list = data.keywords.filter(k => k !== kw);
-    saveKeywords(list);
-    render(list);
+    chrome.storage.local.set({ keywords: list });
+    renderKeywords(list);
   });
 }
 
@@ -103,7 +78,63 @@ input.addEventListener("keydown", (e) => {
   if (e.key === "Enter") addKeyword(input.value);
 });
 
-// 🔥 修改密码（全程使用哈希对比和存储）
+
+// ============================ site block =====================
+
+const inputSite = document.getElementById("siteInput");
+const addBtnSite = document.getElementById("addSiteBtn");
+const listSite = document.getElementById("siteList");
+
+function renderSites(sites) {
+  listSite.innerHTML = "";
+  sites.forEach(site => {
+    const li = document.createElement("li");
+    li.textContent = site;
+    const del = document.createElement("span");
+    del.textContent = "✖";
+    del.className = "del";
+    del.title = "删除需在下方输入密码";
+    del.onclick = () => removeSite(site);
+    li.appendChild(del);
+    listSite.appendChild(li);
+  });
+}
+
+function addSite(site) {
+  const cleanSite = site.trim().toLowerCase();
+  if (!cleanSite) return; // if empty
+
+  chrome.storage.local.get({ blockedSites: [] }, (data) => {
+    const list = data.blockedSites;
+    if (!list.includes(cleanSite)) {
+      list.push(cleanSite);
+      chrome.storage.local.set({ blockedSites: list });
+      renderSites(list);
+      inputSite.value = "";
+    }
+  });
+}
+
+async function removeSite(site) {
+  const inputPass = document.getElementById("password").value.trim();
+  const inputHash = await sha256(inputPass);
+
+  if (inputHash !== ADMIN_PASSWORD_HASH) {
+    alert("密码错误，无法删除！请在下方黄色区域输入正确密码。");
+    return;
+  }
+
+  chrome.storage.local.get({ blockedSites: [] }, (data) => {
+    const list = data.blockedSites.filter(s => s !== site);
+    chrome.storage.local.set({ blockedSites: list });
+    renderSites(list);
+  });
+}
+
+addBtnSite.addEventListener("click", () => addSite(inputSite.value));
+inputSite.addEventListener("keydown", (e) => { if (e.key === "Enter") addSite(inputSite.value); });
+
+// ====================== password ========================
 document.getElementById("changePassBtn").addEventListener("click", () => {
   const oldPassInput = document.getElementById("oldPassword").value.trim();
   const newPassInput = document.getElementById("newPassword").value.trim();
@@ -136,4 +167,25 @@ document.getElementById("changePassBtn").addEventListener("click", () => {
   });
 });
 
-loadKeywords();
+//===================== initialize ===================
+// 🚀 初始化：加载或设置密码
+chrome.storage.local.get({ adminPassHash: null }, async (data) => {
+  if (!data.adminPassHash) {
+    // 如果没有存过密码（首次使用）
+    const newPass = prompt("首次使用，请设置管理密码：");
+    if (newPass) {
+      const hash = await sha256(newPass.trim()); // 计算哈希
+      chrome.storage.local.set({ adminPassHash: hash });
+      ADMIN_PASSWORD_HASH = hash;
+      alert("密码已设置（已加密存储）！");
+    }
+  } else {
+    // console.log("加载密码哈希：", data.adminPassHash);
+    ADMIN_PASSWORD_HASH = data.adminPassHash;
+  }
+});
+
+chrome.storage.local.get({ keywords: [], blockedSites: [] }, (data) => {
+  renderKeywords(data.keywords);
+  renderSites(data.blockedSites);
+});

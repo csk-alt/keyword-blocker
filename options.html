@@ -1,50 +1,119 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>屏蔽关键词设置</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        margin: 20px;
-      }
-      input {
-        padding: 5px;
-        margin-right: 10px;
-      }
-      button {
-        padding: 5px 10px;
-      }
-      ul {
-        list-style: none;
-        padding: 0;
-      }
-      li {
-        margin: 5px 0;
-      }
-      .del {
-        color: red;
-        margin-left: 10px;
-        cursor: pointer;
-      }
-    </style>
-  </head>
-  <body>
-    <h2>Keyword Management</h2>
-    <div>
-    <label>管理密码：</label>
-    <h3>修改密码</h3>
-    <div>
-    <input type="password" id="oldPassword" placeholder="old password" />
-    <input type="password" id="newPassword" placeholder="new password" />
-    <button id="changePassBtn">Change password</button>
-    </div>
-    <input type="password" id="password" placeholder="please enter the password" />
-    </div>
-    <input id="kwInput" type="text" placeholder="keyword">
-    <button id="addBtn">Add</button>
-    <ul id="list"></ul>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>屏蔽设置</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      width: 350px; /* 如果是弹窗，限制宽度 */
+      color: #333;
+    }
+    h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px;}
+    h3 { font-size: 15px; margin: 15px 0 5px; color: #555; }
+    
+    /* 输入框组样式 */
+    .input-group { display: flex; gap: 5px; margin-bottom: 10px; }
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      padding: 6px 12px;
+      cursor: pointer;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+    button:hover { background-color: #0056b3; }
+    
+    /* 列表样式 */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 120px;
+      overflow-y: auto;
+      border: 1px solid #f0f0f0;
+      border-radius: 4px;
+      background: #fafafa;
+    }
+    li {
+      padding: 6px 10px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    li:last-child { border-bottom: none; }
+    .del {
+      color: #ff4d4f;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0 5px;
+    }
+    .del:hover { background: #ffe6e6; border-radius: 3px; }
 
-    <script src="options.js"></script>
-  </body>
+    /* 底部密码区域 */
+    .footer-section {
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 2px dashed #eee;
+    }
+    .pass-verify {
+      background: #fff3cd;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      border: 1px solid #ffeeba;
+    }
+    details { margin-top: 10px; font-size: 12px; }
+    summary { cursor: pointer; color: #666; }
+    .change-pass-box { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  </style>
+</head>
+<body>
+
+  <h2>🛡️ 屏蔽管理控制台</h2>
+
+  <h3>📝 内容关键词 (屏蔽包含文字)</h3>
+  <div class="input-group">
+    <input id="kwInput" type="text" placeholder="输入关键词 (如: 游戏)">
+    <button id="addKwBtn">添加</button>
+  </div>
+  <ul id="list"></ul>
+
+  <h3>🚫 网址黑名单 (屏蔽特定域名)</h3>
+  <div class="input-group">
+    <input id="siteInput" type="text" placeholder="输入网址 (如: youtube.com)">
+    <button id="addSiteBtn">添加</button>
+  </div>
+  <ul id="siteList"></ul>
+
+  <div class="footer-section">
+    <div class="pass-verify">
+      <div style="font-size: 12px; margin-bottom: 5px; font-weight: bold; color:#856404;">⚠️ 删除操作需验证密码：</div>
+      <div class="input-group" style="margin-bottom:0;">
+        <input type="password" id="password" placeholder="请输入管理密码">
+      </div>
+    </div>
+
+    <details>
+      <summary>🔧 修改管理密码</summary>
+      <div class="change-pass-box">
+        <input type="password" id="oldPassword" placeholder="旧密码">
+        <input type="password" id="newPassword" placeholder="新密码">
+        <button id="changePassBtn" style="background-color: #28a745;">确认修改密码</button>
+      </div>
+    </details>
+  </div>
+
+  <script src="options.js"></script>
+</body>
 </html>

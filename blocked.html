@@ -1,41 +1,102 @@
 <!doctype html>
-<html>
+<html lang="zh">
   <head>
     <meta charset="utf-8">
-    <title>页面已屏蔽</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚫 访问已被拦截</title>
     <style>
       body {
-        font-family: sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .container {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         text-align: center;
-        margin-top: 10%;
+        max-width: 500px;
+        width: 90%;
+      }
+      .icon {
+        font-size: 60px;
+        margin-bottom: 20px;
       }
       h1 {
-        color: red;
+        margin: 0 0 15px;
+        color: #e03131;
+        font-size: 24px;
+      }
+      p {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #555;
+        margin-bottom: 30px;
+      }
+      .highlight-box {
+        background-color: #fff5f5;
+        border: 1px dashed #ffc9c9;
+        padding: 10px;
+        border-radius: 6px;
+        margin: 15px 0;
+        word-break: break-all; /* 防止长网址撑破容器 */
       }
       .keyword {
         font-weight: bold;
-        color: #b00;
+        color: #c92a2a;
+        font-family: monospace; /* 使用等宽字体显示代码/网址 */
+        font-size: 1.1em;
       }
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 14px;
+        cursor: pointer;
+        border-radius: 6px;
+        border: none;
+        transition: background 0.2s;
+      }
+      .btn-primary {
+        background-color: #228be6;
+        color: white;
+      }
+      .btn-primary:hover { background-color: #1c7ed6; }
+      
+      .btn-secondary {
+        background-color: #e9ecef;
+        color: #495057;
+      }
+      .btn-secondary:hover { background-color: #dee2e6; }
     </style>
   </head>
   <body>
-    <h1>⚠ 页面已被屏蔽</h1>
-    <p id="reason">正在加载原因...</p>
-    <button id="goBack">返回上一页</button>
+    <div class="container">
+      <!-- <div class="icon">🛡️</div> -->
+      <h1>访问已终止</h1>
+      
+      <div id="reason-container">
+        <p>检测到受限内容</p> 
+        <div class="highlight-box">
+           <span id="reason-kw" class="keyword">...</span>
+        </div>
+      </div>
 
-    <!-- <script>
-      const params = new URLSearchParams(window.location.search);
-      const kw = params.get("kw");
-      const el = document.getElementById("reason");
-      console.log("屏蔽关键词：", kw);
-      if (kw) {
-        el.innerHTML = `检测到屏蔽关键词：<span class="keyword">${kw}</span>`;
-      } else {
-        el.textContent = "检测到被屏蔽的内容。";
-      }
+      <div class="btn-group">
+        <button id="goBack" class="btn-primary">⬅ 返回上一页</button>
+        <button id="closeTab" class="btn-secondary">✖ 关闭页面</button>
+      </div>
+    </div>
 
-      document.getElementById('goBack').addEventListener('click', () => history.back());
-    </script> -->
     <script src="blocked.js"></script>
   </body>
 </html>
