@@ -1,5 +1,6 @@
 // 🔐 安全相关变量
 let ADMIN_PASSWORD_HASH = null; // 存储哈希值，而不是明文
+let IS_VIEW_UNLOCKED = false; // whether the block list is unlocked
 
 // 🛠️ 工具函数：生成 SHA-256 哈希值
 async function sha256(message) {
@@ -11,6 +12,12 @@ async function sha256(message) {
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   return hashHex;
+}
+
+function showSuccessMsg(elementId) {
+  const el = document.getElementById(elementId);
+  el.style.opacity = "1";
+  setInterval(() => {el.style.opacity = "0"; }, 1000);
 }
 
 //========================= keyword block ======================
@@ -27,9 +34,10 @@ function renderKeywords(keywords) {
     const del = document.createElement("span");
     del.textContent = "✖";
     del.className = "del";
-    del.addEventListener("click", () => {
-      removeKeyword(kw);
-    });
+    // del.addEventListener("click", () => {
+    //   removeKeyword(kw);
+    // });
+    del.onclick= () => removeKeyword(kw);
     li.appendChild(del);
     list.appendChild(li);
   }
@@ -42,9 +50,10 @@ function addKeyword(kw) {
     if (!list.includes(kw)) {
       list.push(kw);
       chrome.storage.local.set({ keywords: list });
-      renderKeywords(list);
-      input.value = "";
+      showSuccessMsg("kwMsg");
+      if (IS_VIEW_UNLOCKED) renderKeywords(list);
     }
+      input.value = "";
   });
 }
 
@@ -109,9 +118,10 @@ function addSite(site) {
     if (!list.includes(cleanSite)) {
       list.push(cleanSite);
       chrome.storage.local.set({ blockedSites: list });
-      renderSites(list);
-      inputSite.value = "";
+      showSuccessMsg("siteMsg");
+      if (IS_VIEW_UNLOCKED) renderSites(list);
     }
+    inputSite.value = "";
   });
 }
 
@@ -167,6 +177,14 @@ document.getElementById("changePassBtn").addEventListener("click", () => {
   });
 });
 
+//======================= render =====================
+function loadAndRenderAll() {
+  chrome.storage.local.get({ keywords: [], blockedSites: [] }, (data) => {
+    renderKeywords(data.keywords);
+    renderSites(data.blockedSites);
+  });
+}
+
 //===================== initialize ===================
 // 🚀 初始化：加载或设置密码
 chrome.storage.local.get({ adminPassHash: null }, async (data) => {
@@ -183,6 +201,24 @@ chrome.storage.local.get({ adminPassHash: null }, async (data) => {
     // console.log("加载密码哈希：", data.adminPassHash);
     ADMIN_PASSWORD_HASH = data.adminPassHash;
   }
+});
+
+document.getElementById("unlockBtn").addEventListener("click", async () => {
+  const inputPass = document.getElementById("unlockPass").value.trim();
+  const inputHash = await sha256(inputPass);
+  if (inputHash == ADMIN_PASSWORD_HASH) {
+    IS_VIEW_UNLOCKED = true;
+    document.getElementById("lock-overlay").style.display = "none";
+    document.getElementById("secure-content").style.display = "block";
+    loadAndRenderAll();
+  } else {
+    alert("Wrong password!")
+    // document.getElementById("unlockPass").value = "";
+  }
+});
+
+document.getElementById("unlockPass").addEventListener("keydown", (e) => {
+  if (e.key == "Enter") document.getElementById("unlockBtn").click();
 });
 
 chrome.storage.local.get({ keywords: [], blockedSites: [] }, (data) => {

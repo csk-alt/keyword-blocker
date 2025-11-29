@@ -2,116 +2,108 @@
 <html lang="zh">
 <head>
   <meta charset="utf-8">
-  <title>屏蔽设置</title>
+  <title>屏蔽管理</title>
   <style>
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       margin: 0;
       padding: 20px;
-      width: 350px; /* 如果是弹窗，限制宽度 */
+      width: 350px;
       color: #333;
     }
     h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px;}
-    h3 { font-size: 15px; margin: 15px 0 5px; color: #555; }
+    h3 { font-size: 14px; margin: 15px 0 5px; color: #555; }
     
-    /* 输入框组样式 */
     .input-group { display: flex; gap: 5px; margin-bottom: 10px; }
-    input[type="text"], input[type="password"] {
-      flex: 1;
-      padding: 6px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-    }
-    button {
-      padding: 6px 12px;
-      cursor: pointer;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-    }
+    input { flex: 1; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 6px 12px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 4px; }
     button:hover { background-color: #0056b3; }
     
-    /* 列表样式 */
+    /* 列表区域样式 */
     ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      max-height: 120px;
-      overflow-y: auto;
-      border: 1px solid #f0f0f0;
-      border-radius: 4px;
-      background: #fafafa;
+      list-style: none; padding: 0; margin: 0;
+      max-height: 120px; overflow-y: auto;
+      border: 1px solid #f0f0f0; border-radius: 4px; background: #fafafa;
     }
     li {
-      padding: 6px 10px;
-      border-bottom: 1px solid #eee;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
+      padding: 6px 10px; border-bottom: 1px solid #eee;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
     }
-    li:last-child { border-bottom: none; }
-    .del {
-      color: #ff4d4f;
-      cursor: pointer;
-      font-weight: bold;
-      padding: 0 5px;
-    }
-    .del:hover { background: #ffe6e6; border-radius: 3px; }
+    .del { color: #ff4d4f; cursor: pointer; font-weight: bold; padding: 0 5px; }
 
-    /* 底部密码区域 */
-    .footer-section {
-      margin-top: 25px;
-      padding-top: 15px;
-      border-top: 2px dashed #eee;
+    /* 🔒 锁定层样式 */
+    #lock-overlay {
+      background: #f8f9fa;
+      border: 1px dashed #ccc;
+      padding: 20px;
+      text-align: center;
+      border-radius: 5px;
+      margin-top: 20px;
     }
-    .pass-verify {
-      background: #fff3cd;
-      padding: 10px;
-      border-radius: 4px;
-      margin-bottom: 10px;
-      border: 1px solid #ffeeba;
+    
+    /* 🔓 解锁后的容器 (默认隐藏) */
+    #secure-content {
+      display: none; /* 关键：默认不显示 */
+      margin-top: 20px;
+      border-top: 2px solid #eee;
+      padding-top: 10px;
     }
-    details { margin-top: 10px; font-size: 12px; }
-    summary { cursor: pointer; color: #666; }
-    .change-pass-box { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+
+    .status-msg { font-size: 12px; color: green; margin-left: 5px; opacity: 0; transition: opacity 0.5s; }
   </style>
 </head>
 <body>
 
-  <h2>🛡️ 屏蔽管理控制台</h2>
+  <h2>🛡️ 屏蔽管理 (盲加模式)</h2>
 
-  <h3>📝 内容关键词 (屏蔽包含文字)</h3>
+  <h3>➕ 添加屏蔽关键词</h3>
   <div class="input-group">
-    <input id="kwInput" type="text" placeholder="输入关键词 (如: 游戏)">
+    <input id="kwInput" type="text" placeholder="输入关键词...">
     <button id="addKwBtn">添加</button>
   </div>
-  <ul id="list"></ul>
+  <span id="kwMsg" class="status-msg">✅ 已添加</span>
 
-  <h3>🚫 网址黑名单 (屏蔽特定域名)</h3>
+  <h3>➕ 添加屏蔽网址</h3>
   <div class="input-group">
-    <input id="siteInput" type="text" placeholder="输入网址 (如: youtube.com)">
+    <input id="siteInput" type="text" placeholder="输入网址...">
     <button id="addSiteBtn">添加</button>
   </div>
-  <ul id="siteList"></ul>
+  <span id="siteMsg" class="status-msg">✅ 已添加</span>
 
-  <div class="footer-section">
+
+  <div id="lock-overlay">
+    <div style="font-size: 24px; margin-bottom: 10px;">🔒</div>
+    <div style="font-size: 13px; margin-bottom: 10px; color: #666;">列表已隐藏，输入密码查看或管理</div>
+    <div class="input-group">
+      <input type="password" id="unlockPass" placeholder="管理密码">
+      <button id="unlockBtn" style="background-color: #6c757d;">查看列表</button>
+    </div>
+  </div>
+
+
+  <div id="secure-content">
     <div class="pass-verify">
       <div style="font-size: 12px; margin-bottom: 5px; font-weight: bold; color:#856404;">⚠️ 删除操作需验证密码：</div>
       <div class="input-group" style="margin-bottom:0;">
         <input type="password" id="password" placeholder="请输入管理密码">
       </div>
     </div>
+    <h3>📝 已屏蔽关键词列表</h3>
+    <ul id="list"></ul>
 
-    <details>
-      <summary>🔧 修改管理密码</summary>
-      <div class="change-pass-box">
-        <input type="password" id="oldPassword" placeholder="旧密码">
-        <input type="password" id="newPassword" placeholder="新密码">
-        <button id="changePassBtn" style="background-color: #28a745;">确认修改密码</button>
-      </div>
-    </details>
+    <h3>🚫 已屏蔽网址列表</h3>
+    <ul id="siteList"></ul>
+
+    <div style="margin-top: 20px; padding-top: 10px; border-top: 1px dashed #ccc;">
+      <details>
+        <summary style="font-size: 12px; cursor: pointer;">🔧 修改管理密码</summary>
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 5px;">
+          <input type="password" id="oldPassword" placeholder="旧密码">
+          <input type="password" id="newPassword" placeholder="新密码">
+          <button id="changePassBtn" style="background-color: #28a745;">确认修改</button>
+        </div>
+      </details>
+    </div>
   </div>
 
   <script src="options.js"></script>
