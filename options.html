@@ -95,6 +95,16 @@
     <ul id="siteList"></ul>
 
     <div style="margin-top: 20px; padding-top: 10px; border-top: 1px dashed #ccc;">
+      <h3>📂 备份与恢复</h3>
+      <div style="display: flex; gap: 10px;">
+        <button id="exportBtn" style="flex: 1; background-color: #17a2b8;">⬇ 导出配置</button>
+        
+        <button id="importBtn" style="flex: 1; background-color: #ffc107; color: #333;">⬆ 导入配置</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+      </div>
+    </div>
+
+    <div style="margin-top: 20px; padding-top: 10px; border-top: 1px dashed #ccc;">
       <details>
         <summary style="font-size: 12px; cursor: pointer;">🔧 修改管理密码</summary>
         <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 5px;">

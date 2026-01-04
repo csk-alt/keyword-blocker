@@ -177,6 +177,91 @@ document.getElementById("changePassBtn").addEventListener("click", () => {
   });
 });
 
+
+// ============================== input and export =========================
+
+//  (Export)
+document.getElementById("exportBtn").addEventListener("click", () => {
+  chrome.storage.local.get({ keywords: [], blockedSites: [] }, (data) => {
+    // 创建数据对象
+    const exportData = {
+      keywords: data.keywords,
+      blockedSites: data.blockedSites,
+      timestamp: new Date().toISOString() // 加个时间戳方便记录
+    };
+
+    // 转换为 JSON 字符串
+    const jsonStr = JSON.stringify(exportData, null, 4);
+    
+    // 创建虚拟下载链接
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "block_list_backup.json"; // 下载的文件名
+    document.body.appendChild(a);
+    a.click();
+    
+    // 清理
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+});
+
+// 2. 导入按钮点击 -> 触发文件选择
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+
+// import
+document.getElementById("importFile").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  
+  reader.onload = (e) => {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      
+      // 简单校验格式
+      if (!Array.isArray(importedData.keywords) || !Array.isArray(importedData.blockedSites)) {
+        alert("文件格式错误！请确保是本插件导出的 JSON 文件。");
+        return;
+      }
+
+      // 执行合并逻辑 (Merge) - 避免覆盖掉现有的数据，而是取并集
+      chrome.storage.local.get({ keywords: [], blockedSites: [] }, (currentData) => {
+        
+        // 使用 Set 进行去重合并
+        const newKeywords = [...new Set([...currentData.keywords, ...importedData.keywords])];
+        const newSites = [...new Set([...currentData.blockedSites, ...importedData.blockedSites])];
+
+        // 保存并刷新
+        chrome.storage.local.set({ 
+          keywords: newKeywords, 
+          blockedSites: newSites 
+        }, () => {
+          alert(`导入成功！\n当前关键词数: ${newKeywords.length}\n当前网址数: ${newSites.length}`);
+          
+          // 刷新界面列表
+          renderKeywords(newKeywords);
+          renderSites(newSites);
+          
+          // 清空 input 防止重复触发
+          event.target.value = "";
+        });
+      });
+
+    } catch (err) {
+      alert("无法解析文件，请检查文件是否损坏。");
+      console.error(err);
+    }
+  };
+
+  reader.readAsText(file);
+});
+
 //======================= render =====================
 function loadAndRenderAll() {
   chrome.storage.local.get({ keywords: [], blockedSites: [] }, (data) => {
