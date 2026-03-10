@@ -144,6 +144,69 @@ async function removeSite(site) {
 addBtnSite.addEventListener("click", () => addSite(inputSite.value));
 inputSite.addEventListener("keydown", (e) => { if (e.key === "Enter") addSite(inputSite.value); });
 
+// ============================ whitelist block =====================
+
+const inputWhite = document.getElementById("whitelistInput");
+const addBtnWhite = document.getElementById("addWhitelistBtn");
+const listWhite = document.getElementById("whitelistSites");
+
+function renderWhitelist(sites) {
+  listWhite.innerHTML = "";
+  sites.forEach(site => {
+    const li = document.createElement("li");
+    li.textContent = site;
+    const del = document.createElement("span");
+    del.textContent = "✖";
+    del.className = "del";
+    del.onclick = () => removeWhitelistSite(site);
+    li.appendChild(del);
+    listWhite.appendChild(li);
+  });
+}
+
+async function addWhitelistSite(site) {
+  
+  const inputPass = document.getElementById("password").value.trim();
+  const inputHash = await sha256(inputPass);
+
+  if (inputHash !== ADMIN_PASSWORD_HASH) {
+    alert("密码错误，无法删除！请在下方黄色区域输入正确密码。");
+    return;
+  }
+  const cleanSite = site.trim().toLowerCase();
+  if (!cleanSite) return; // if empty
+
+  chrome.storage.local.get({ whitelistSites: [] }, (data) => {
+    const list = data.whitelistSites;
+    if (!list.includes(cleanSite)) {
+      list.push(cleanSite);
+      chrome.storage.local.set({ whitelistSites: list });
+      showSuccessMsg("whitelistMsg");
+      if (IS_VIEW_UNLOCKED) renderWhitelist(list);
+    }
+    inputWhite.value = "";
+  });
+}
+
+async function removeWhitelistSite(site) {
+  // const inputPass = document.getElementById("password").value.trim();
+  // const inputHash = await sha256(inputPass);
+
+  // if (inputHash !== ADMIN_PASSWORD_HASH) {
+  //   alert("密码错误，无法删除！请在下方黄色区域输入正确密码。");
+  //   return;
+  // }
+
+  chrome.storage.local.get({ whitelistSites: [] }, (data) => {
+    const list = data.whitelistSites.filter(s => s !== site);
+    chrome.storage.local.set({ whitelistSites: list });
+    renderWhitelist(list);
+  });
+}
+
+addBtnWhite.addEventListener("click", () => addWhitelistSite(inputWhite.value));
+inputWhite.addEventListener("keydown", (e) => { if (e.key === "Enter") addWhitelistSite(inputWhite.value); });
+
 // ====================== password ========================
 document.getElementById("changePassBtn").addEventListener("click", () => {
   const oldPassInput = document.getElementById("oldPassword").value.trim();

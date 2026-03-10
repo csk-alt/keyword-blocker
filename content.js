@@ -1,15 +1,19 @@
 let KEYWORDS = [];
 let BLOCKED_SITES = [];
+let WHITELITST_SITES = [];
 
 // 从 storage 加载配置
 function loadData(callback) {
-  chrome.storage.local.get({ keywords: [], blockedSites: [] }, (data) => {
+  chrome.storage.local.get({ keywords: [], blockedSites: [], whitelistSites: [] }, (data) => {
     // 1. 处理内容关键词
     KEYWORDS = data.keywords.map(k => k.trim()).filter(k => k);
     
     // 2. 🆕 处理网址黑名单
     BLOCKED_SITES = data.blockedSites.map(s => s.trim()).filter(s => s);
     
+    // 3. 🆕 处理网址白名单
+    WHITELIST_SITES = data.whitelistSites.map(s => s.trim()).filter(s => s);
+
     console.log("配置加载完毕");
     
     // 🚀 加载完配置立刻检查一次 URL (优先级最高)
@@ -44,6 +48,11 @@ function containsKeyword(text) {
   return null;
 }
 
+function isWhitelisted() {
+  const currentUrl = window.location.href.toLowerCase();
+  return WHITELIST_SITES.some(site => currentUrl.includes(site.toLowerCase()));
+}
+
 // 重定向到屏蔽页
 function redirectToBlocked(keyword) {
   if (window.top === window) {
@@ -55,8 +64,12 @@ function redirectToBlocked(keyword) {
 
 // 扫描页面文本
 function scanAndAct(root = document.body) {
+
   // 每次扫描内容前，顺便检查一下 URL (防止单页应用 SPA 切换路由但不刷新页面)
   if (checkUrlAndAct()) return;
+
+  // 如果当前 URL 在白名单中，跳过关键词扫描
+  if (isWhitelisted()) return;
 
   const text = root.innerText || "";
   const hit = containsKeyword(text);
@@ -122,6 +135,9 @@ loadData(start);
 // 监听配置变化
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local") {
+    if (changes.whitelistSites) {
+      WHITELIST_SITES = changes.whitelistSites.newValue.map(s => s.trim());
+    }
     // 更新内容关键词
     if (changes.keywords) {
       KEYWORDS = changes.keywords.newValue.map(k => k.trim());
